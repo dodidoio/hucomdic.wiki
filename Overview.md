@@ -2,7 +2,7 @@ Human Computer Dictionary
 =========================
 
 ## Overview
-With the introduction of conversation UI, we have reached the age in which we expect computers to understand humans. Now, an english speaking person on a trip to Italy, would have a similar need of understanding a different language. She would probably use an Italian-English dictionary to understand the local Italian language. We believe computers should use similar dictionaries translating human language to computer language. The human-computer dictionary tries to do exactly that.
+With the introduction of conversation UI, we have reached the age in which we expect computers to understand humans. In a parralel situation, an english speaking person on a trip to Italy, would have a similar need for understanding a different language. She would probably use an Italian-English dictionary to understand the local Italian language. We believe computers should use similar dictionaries translating human language to computer programs. The human-computer dictionary tries to do exactly that.
 
 So, what does a human-computer definition looks like? Basically, a definition is a mapping between some human concept or expression and a programming function or class. The human-computer dictionary native computer language is Javascrict.  Definitions are expressed in a JSON format like this:
 ```json
@@ -15,7 +15,7 @@ So, what does a human-computer definition looks like? Basically, a definition is
 Using this dictionary entry, the computer will translate the text `5 is less than 10` to the function `require('owner/module-name').isLess(5,10)`.
 
 ## Building the Dictionary
-The dictionary is managed by the human-computer dictionary server. Building the dictionary is a community effort. Dictionary entries are grouped in packages, JSON files ending with `.dic` that contain a collection of dictionary entries. Each dictionary package document contains some general package descriptions (auther, description etc.) and an array of dictionary entries. Contributors add entries to the dictionary server by uploading the dictionary files along with the jsvascript source files using the [hucomdic](https://github.com/dodidoio/hucomdic) utility. The definitions and the javascript source files are open for all dictionary users to use. The dictionary file format is described [here](defining-dictionaries)
+The dictionary is managed by the human-computer dictionary server. Building the dictionary is a community effort. Dictionary entries are grouped in packages, JSON files ending with `.dic` that contain a collection of dictionary entries. Each dictionary package document contains some general package descriptions (auther, description etc.) and an array of dictionary entries. Contributors add entries to the dictionary server by uploading the dictionary files along with the jsvascript source files using the [hucomdic] (https://github.com/dodidoio/hucomdic) utility. The definitions and the javascript source files are open for all dictionary users to use. The dictionary file format is described [here](defining-dictionaries)
 
 ## Building bots using the dictionary
 Having the dictionary is great but we really need a mechanism for using it. Dodido is a platform as a service for building bots using the human-computer dictionary. A bot is a computer program that interacts with users using natural language. The Dodido server has three main components:
@@ -29,8 +29,6 @@ A bot is essentially defined by the vocabulary it understands (a list of diction
 As explained, a javascript program is generated for each user request, using the natural language to javascript function binding defined in the dictionary entries. The functions are not executed directly, they are wrapper in wrapper functions. The wrapper functions add some functionality to the program including:
 * Managing execution context
 * Waiting for all arguments that are promises to fulfill
-* Pass to each function an additional argument - a Dodido object that provides platform functionality such as context management, user interaction and local storage.
+* Pass to each function an additional argument - an object that provides platform functionality such as context management, user interaction and local storage.
 
-Details of writing code for the Dodido platform is described [here(writing-code-for-bots)]
-
-
+Details of writing code for the Dodido platform is described [here](writing-code-for-bots)

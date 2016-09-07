@@ -17,17 +17,20 @@ Define who can view and use the package. Currently the possible options are:
 If access is not specified, public is assumed.
 
 ### entries
-An array of objects, each one of them defining a dictionary entry. Entries are basically a combination of a pattern, a type and a binding to a javascript function:
+An array of objects, each one of them defining a dictionary entry. Entries are basically a combination of 
+* pattern - the pattern to match
+* type - hte type of the concept - what is it
+* binding - a binding to a javascript function:
 ```
 {"pattern":"next week","type":"date",bind":"nextWeek@dodido/datetime"}
 ```
 The pattern "next week" can be matched when expecting a type "date" and when matched it is bound to the function nextWeek in module datetime.js located in the dodido contributor working directory.
 
-Patterns can use other patterns:
+Patterns can contain references to types:
 ```
 {"pattern":"create a meeting [date]","type":"action",bind":"createMeeting@dodido/meetings"}
 ```
-When the parser receives the text "create a meeting next week", it will call the function `nextWeek` and pass it to the function `createMeeting`. Each contained pattern represents an argument passed to the container pattern in order of appeareance.
+This pattern will require matching a pattern of type `date` after the text `create a meeting`. When the parser receives the text "create a meeting next week", it will call the function `nextWeek` and pass its returned value to the function `createMeeting`. Each pattern type represents an argument passed to the pattern bound function in order of appeareance.
 
 The generated program for the request `create a meeting next week` will look something like this:
 <a name="bind-arguments"></a>
@@ -58,7 +61,7 @@ Pattern types are enclosed in brackets. The '[' character can be escaped with ba
 ```json
 {"pattern":"\\[not a type]"}
 ```
-Note that backslashes always come in doubles.
+Note that backslashes always come in doubles as they need to be escaped.
 
 ### type
 The type property defines the type of the pattern, or the type of slot it can fill. In the pattern `show directions to [location]`, any pattern with type location can fill in the location slot. It is important to note that types relate to parsing of the request, they do not affect the generated javascript program. 
@@ -82,7 +85,7 @@ There are several built-in types that can be used by any defined patterns.
 Collection types are types that represent a collection of entities of the type. They are denoted by appending a start to the singular type like this: `location*`.
 
 ### context
-Each pattern definition can specify context relating conditions that determine if the pattern is relevant in a certain context. Context conditions are defined in the property `context` as an array of context condition strings or a string with semicolon delimited context conditions.
+Each pattern definition can specify context relating conditions that determine if the pattern is relevant in a certain context. Context conditions are defined in the property `context` as an array of context condition strings or a string with semicolon delimited context conditions. These are the possible context conditions:
 
 #### active object type is {type}
 The active object is the object that can be referenced using the pronouns it,he,she, they, or using the possesive its, her, his. It can be used like this:
