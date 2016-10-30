@@ -5,7 +5,9 @@ The human-computer dicitonary is a collection of dictionary entries devloped by 
 This document describes the format of dictionary package JSON document.
 
 ## Packages
-Packages are a grouping of dictionary entries for management purposes. Each package is defined using a JSON file using the format {package-name}.dic. Package names can use alphanumeric characters including spaces, underscore and dashes. The top level properties of the JSON object are:
+Packages are a grouping of dictionary entries for management purposes. Each package is defined using a JSON file using the format {package-name}.dic. Package names can use alphanumeric characters including spaces, underscore and dashes. Packages can be refered to using the format ownername/packagename.
+
+The top level properties of the JSON object are:
 
 ### description
 A text description of the package. This description is displayed when the package appears in the web site search results
@@ -14,7 +16,7 @@ A text description of the package. This description is displayed when the packag
 Define who can view and use the package. Currently the possible options are: 
 * public - anybody can view and use the package.
 * unlisted - anybody can use the package but it is not retrieved in search results in the human-computer dictionary website.
-If access is not specified, public is assumed.
+If access is not specified, unlisted is assumed.
 
 ### entries
 An array of objects, each one of them defining a dictionary entry. Entries are basically a combination of 
