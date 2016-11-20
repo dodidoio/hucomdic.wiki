@@ -16,6 +16,7 @@ da(require('dodido/test-basic').helloWorld)(frame)
 ```
 
 `da` is a dispatching function that calls the `helloWorld` function. The `da` function  does the following:
+
 1. It waits until all arguments that are promises are resolved. This way, the function programmer does not need to handle arguments that are promises
 
 2. Appends a context frame object as the last argument. The context frame is an object representing the context in which the function was called. It functionality is described over [here][context_frame_object].
