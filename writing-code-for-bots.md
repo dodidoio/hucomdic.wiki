@@ -16,13 +16,18 @@ da(require('dodido/test-basic').helloWorld)(frame)
 ```
 
 `da` is a dispatching function that calls the `helloWorld` function. The `da` function  does the following:
+
 1. It waits until all arguments that are promises are resolved. This way, the function programmer does not need to handle arguments that are promises
+
 2. Appends a context frame object as the last argument. The context frame is an object representing the context in which the function was called. It functionality is described over [here][context_frame_object].
 
 ## Writing a mapped function
 There are three basic types of mapped functions: actions, expressions and classes.
+
 1. **Actions** represents something the bot should do. For example, the dictionary entry `hi there` might be mapped to the function `greetings` that greets the bot user. This is an action. Actions do not need to return any values. However, in many cases, the actions may not complete immediately. For examples, actions that need to communicate with other servers using HTTP are aysnchronous. The Dodido framework relies on Javascript promises to handle asynchronicity. The action function should return a promise that resolves when the asynchronous operation is completed. The bot will not continue to the next operation until the promise is resolved. If a promise returned by the function is rejected, the bot will send an error message to the user with the first argument of the `reject` function as the error message.
+
 2. **Expressions** represent a function that returns a value. For example, the dictionary entry `today` will be mapped to an expression function returning a date object for today. The result of the expression function is passed to some other expression function or to an action function. The text `what meetings do I have today` might be written as a meeting query function that takes the result of the `today` function as an argument. Unlike action functions, expression functions must return a value. The value may be a regular Javascript object or it may be a promise resolving to the value of the expression. The Dodido framework will wait until the expression is resolved before passing it on to the action function using its value.
+
 3. **Classes** represent natural language concepts that are mapped to Javascript objects. The property `bindClass` usually points to a constructor function returning a new object of that class. The concept `customer` in a CRM bot may be mapped to a Javascript constructor named `customer`. The Dodido platform will then map some actions such as `create a new customer` or `the name of the customer is 'John Doe'` to object code sush as `new customer()` and `customer.name = 'John Doe'`. Some details of writing code mapped to concepts can be found [here][mapping-concepts-to-objects]. 
 
 
@@ -102,7 +107,7 @@ function menu(d){
 }
 ```
 ### Manage Context
-Any processing of user requests depends on the context in which the request was called. The phrase "show it" can mean different things depending on the previous user interactions (the context). This group of functions manage the user context. In most cases, the context will be managed automatically by the default implementation.
+Any processing of user requests depends on the context in which the request was called. The phrase "show it" can mean different things depending on the previous user interactions (the context). This group of functions manage the user context. In most cases, the context will be managed automatically by the default implementation, so no coding is required. The conversation context is stored in the database at the end of the request processing and rertrieved back again 
 
 #### getContextObject(type)
 [TODO]
@@ -124,46 +129,48 @@ User entities are entities (Javascript objects) that the user may relate to. The
 ## Mapping concepts to objects
 When translating natural language into javascript code, concepts are treated as object oriented classes. Think of it as object oriented natural language. Each concept may have properties that are referenced as javascript properties. Collections are implemented as arrays. Take an example of the concept "table". The concept can be bound to a class constructor Table@ownername/some-package. The request `create a new table` will be translated to the code `new require('ownername/some-package').Table()`. Adding a column would translate to something like `table.columns.push(new require('ownername/some-package').Column())`. Setting the title of the table would translate to `table['title'] = 'new table title'`. 
 
-It is possible to set specific functions to be used instead of the default object oriented style. When using function calls the context frame is also passed to the function which allows the code to ask the user questions or interact in any other way. The following table specifies the functions that will be invoked if exists instead of typical object oriented implementation:
+It is possible to set specific functions to be used instead of the default object oriented style. When using function calls the context frame is also passed to the function which allows the code to ask the user questions or interact in any other way. Some functionality is not part of the Javascript built-in object handling so programmers that want to support such functionality need to provide specialized functions that map to natural language actions. The following table shows the functionality that can be mapped from natural language to programming language when working with concepts:
 
-Action|Typical Javascript Use | Alternative Function Call
+The following table specifies the functions that will be invoked if exists instead of typical object oriented implementation:
+
+
+Action | Function Call | Default Implementation
 :--- | :--- |:--- |
-create new | `new require('package/owner').Object(frame)` | `require('package/owner').Object.create(frame)`
-get property | `object['property name']` | `object.get(propertyName,frame)`
-set property | `object['property name'] = value` | `object.set(propertyName,value,frame)`
-object from text (like in name) | `new require('package/owner').Object(text,frame)` | `require('package/owner').Object.fromText(text, frame)`
+create new | `require('package/owner').Object.create(meta,spec,frame)` [2]| `new require('package/owner').Object(meta,spec,frame)`[2]
+delete | `object.delete(frame)` | `object.delete(frame)`
+get property | `object.get(propertyName,frame)` | `object['property name']`
+set property | `object.set(propertyName,value,frame)`| `object['property name'] = value` 
+object from text (like in name)  | `require('package/owner').Object.fromText(text, frame)` | `new require('package/owner').Object(text,frame)`
 add to collection | collection.push(element) | collection.push(element)
-get element in collection by position | collection[pos] | collection.at(pos,frame)
-serialize object | `JSON.stringify(object)` | Not implemented yet
-deserialize object | the JSON object is created with the bindClass prototype as prototype | not implemented yet
+get element in collection by position | collection.at(pos,frame)| collection[pos] 
+serialize object | `JSON.stringify(object)`| `JSON.stringify(object)`
+deserialize object | the JSON object is created with the bindClass prototype as prototype | same
+initialize object [1] | $init(frame) | no action taken
 
-## Hook Class Functions
-The following functions are called, if exists, in specific situations. They provide a hook to be executed when certain events occur:
+[1]: Called after completed creation of a new concept instance. If the create call includes property settings like `create a new user named John Doe`, this function is called after all properties are set.In the example, the following actions will take place:
+1. The platform will create a new user entity
+2. It will set its `name` property to "John Doe"
+3. It will call the `$init` property function of the user object
 
-Function | Description
-:--- | :--- |
-$init(frame) | Called after completed creation of a new concept instance. If the create call includes property settings like `create a new user named John Doe`, this function is called after all properties are set.
-
-## Meta-data
-Any object created or used by the Dodido framework may have a property `$meta`. All meta-data required for the Dodido platform is stored in this property. The meta data property is added to newly created objects after construction. The $meta property will always be an object with several properties that are used to manage the objects as described in the following table:
+[2]: The meta argument is the meta-data such as name of concept and bind function. The spec is an initializer object where each property represents a property that should be in the constructed object
+### Metadata
+Any object created or used by the Dodido framework may have a property `$meta`. All metadata required for the Dodido platform is stored in this property. The meta data property is added to newly created objects after construction. The $meta property will always be an object with several properties that are used to manage the objects as described in the following table:
 
 Property | Purpose
 :--- | :--- 
-name | The name of the entity the object represents. this is used so user can refer to the entity by name. For a customer entity in a CRM application, the name can refer to a name of the customer. The user can refer to this entity by name.
-type | The type of the entity
+name | The name of the entity the object represents. this is used so user can refer to the entity by name. For a customer entity in a CRM application, the name can refer to a name of the customer. The user can refer to this entity by its name in any natural language interaction.
+type | The type of the entity using the type defined in the concept dictionary entry
 class | A reference to the constructor function of the object. This can be used to reconstruct the javascript object from its JSON format
 
-## Context
-In natural language, the context of the request is very significant. Phrases like "change the customer name to John Doe" references a customer entity that was referenced in the context of the conversation. Some phrases can be interpreted differently based on its context. 
-## Serializing and Deserializing Context
+## Converting data using `as` function
+In different situations, entities should be displayed in different ways. A task can be displayed differently when there is an html web view or as a cell within a table. Each object can provide specialized display options using the `as` function translating to the various possible display formats. The `as` function is called whenever a display or integration in a collection display is required. If the object does not have the function, the system will use a general purpose `as` function. If a display type is not supported, the function should return `null`.
 
------------------------
+Here is a list of display types used by the interact module:
 
-The actual binding of patterns to functions is a bit more complex. Each function is wrapped with a wrapping function. The wrapping function does several things:
-* Wait for promises - if some of the arguments are unresolved promises, for example in case of functions waiting for http requests, the wrapper waits for the arguments to resolve before passing them to the bound function. This can be very useful when the arguments are functions calling HTTP REST APIs
-* Pass a context argument - The context argument is a Dodido class, always passed as the last argument to the function. This argument can be used for any of the Dodido services TODO fill reference
-
-**Actions** are patterns with type "action", representing operations the system should execute. Action functions should either return `true` when the action is successful or `false` when it fails. Asynchonous actions should return a promise with the relevant boolean return value.
-
-
-**Expressions** are natural language expressions that are bound to javascript functions representing a calculated value. The bounded functions should return the expression's value as a simple javascript value or a javascript promise. Conceptually, expression functions should be functional, i.e. have no side effects. Mutating values should be done using actions.
+Type | Description | Format
+:--- | :--- | :--
+name | The name of the entity | string
+cell | The entity as displayed in a table cell | string
+text | Stand alone text representation of the entity | string
+entity-properties | List of properties of the entity | 
+description | Description of the entity. This will be displayed along with name of the entity separately. | string
