@@ -15,6 +15,7 @@ Property|Description | Type
 description | A description of the bot | string
 packages | A comma delimited list of  dictionary packages the bot should recognize. This defines the bot vocabulary | string
 listeners | An array of messaging platform listeners. this is how the bot plugs-in with the messaging platform. | [listener](# listener)
+showLogs | should log messages be printed to the client - should be used for debugging | boolean
 loggers | An array of logging handlers. They define which events will be logged and how | [logger](#logger)
 ## listener
 Listeners specify information required for listening to messaging platforms. Currently only the Facebook Messeanger is supported.
