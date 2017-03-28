@@ -58,6 +58,9 @@ show({
 	
 })
 
+## short text
+A string with short representation of the entity. Example of usage is in a list.This should only show a summary of the issue. Assume title/name is not displayed separately.
+
 ## entity-list
 Simply an array of entity-summary JSON objects.
 
