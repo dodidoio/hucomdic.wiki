@@ -140,11 +140,13 @@ create new | `require('package/owner').Object.create(meta,spec,frame)` [2]| `new
 delete | `object.delete(frame)` | `object.delete(frame)`
 get property | `object.get(propertyName,frame)` | `object['property name']`
 set property | `object.set(propertyName,value,frame)`| `object['property name'] = value` 
+load entity | `object.load(frame)` | `object.load(frame)`
 object from text (like in name)  | `require('package/owner').Object.fromText(text, frame)` | `new require('package/owner').Object(text,frame)`
 add to collection | collection.push(element) | collection.push(element)
 get element in collection by position | collection.at(pos,frame)| collection[pos] 
 serialize object | `JSON.stringify(object)`| `JSON.stringify(object)`
 deserialize object | the JSON object is created with the bindClass prototype as prototype | same
+compare objects | x.canonical() === y.canonical() | ===
 initialize object [1] | $init(frame) | no action taken
 
 [1]: Called after completed creation of a new concept instance. If the create call includes property settings like `create a new user named John Doe`, this function is called after all properties are set.In the example, the following actions will take place:
