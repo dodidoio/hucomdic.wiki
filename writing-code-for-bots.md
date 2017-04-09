@@ -176,3 +176,7 @@ cell | The entity as displayed in a table cell | string
 text | Stand alone text representation of the entity | string
 entity-properties | List of properties of the entity | 
 description | Description of the entity. This will be displayed along with name of the entity separately. | string
+context-actions | An array of action specifications for context menu actions| an array of strings in the form of `title:action` or `action`[1]
+
+[1] When the action is activated, the action is called as if the user sent that request with the entity in context of the the request
+
